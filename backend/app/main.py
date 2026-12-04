@@ -1,9 +1,12 @@
-from contextlib import asynccontextmanager
+﻿from contextlib import asynccontextmanager
 import logging
+from pathlib import Path
 from starlette.applications import Starlette
 from starlette.middleware import Middleware
 from starlette.middleware.cors import CORSMiddleware
+from starlette.responses import FileResponse, JSONResponse
 from starlette.routing import Mount
+from starlette.staticfiles import StaticFiles
 from app.core.config import settings
 from app.core.logging_config import setup_logging
 from app.db_migrate import run_migrations
@@ -16,6 +19,8 @@ from app.api.v1.analysis import analysis_routes
 
 setup_logging(settings.DEBUG)
 logger = logging.getLogger("digital_detective")
+
+FRONTEND_DIST = Path(__file__).resolve().parents[2] / "frontend" / "dist"
 
 
 @asynccontextmanager
@@ -32,12 +37,31 @@ async def lifespan(app: Starlette):
 routes = [
     Mount(
         settings.API_V1_PREFIX,
-        routes=[*health_routes, *auth_routes, *investigation_routes,
-        *threat_lab_routes,
-        *campaign_routes,
- *analysis_routes],
+        routes=[
+            *health_routes,
+            *auth_routes,
+            *investigation_routes,
+            *threat_lab_routes,
+            *campaign_routes,
+            *analysis_routes,
+        ],
     ),
 ]
+
+if FRONTEND_DIST.exists():
+    routes.append(
+        Mount("/", app=StaticFiles(directory=str(FRONTEND_DIST), html=True), name="spa")
+    )
+
+
+async def spa_fallback(request, exc):
+    if request.url.path.startswith(settings.API_V1_PREFIX):
+        return JSONResponse({"detail": "Not Found"}, status_code=404)
+    index_file = FRONTEND_DIST / "index.html"
+    if index_file.exists():
+        return FileResponse(index_file)
+    return JSONResponse({"detail": "Not Found"}, status_code=404)
+
 
 middleware = [
     Middleware(
@@ -54,4 +78,5 @@ app = Starlette(
     routes=routes,
     middleware=middleware,
     lifespan=lifespan,
+    exception_handlers={404: spa_fallback},
 )
