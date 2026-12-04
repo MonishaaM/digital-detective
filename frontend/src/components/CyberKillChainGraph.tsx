@@ -101,22 +101,6 @@ export const CyberKillChainGraph: React.FC<Props> = ({
   }, [isPlaying, speedMs, killChain.length]);
 
   const { baseNodes, edges } = useMemo(() => {
-    const builtNodes: GraphNode[] = [
-      {
-        id: 'core-engine',
-        label: 'ZERO-TRUST CORE',
-        sublabel: '3D Signal Fusion Engine',
-        x: 560,
-        y: 310,
-        zDepth: 48,
-        type: 'core',
-        risk: 'medium',
-        telemetry: `Fusing ${specs.length} evidence artifact(s), ${redirectTraces.length} URI route(s), and ${killChain.length} MITRE stages.`,
-      },
-    ];
-
-    const builtEdges: { from: string; to: string; danger: boolean; label: string }[] = [];
-
     // Left Hemisphere: Vaulted Evidence Specimens (ELA Heatmaps + Uploaded Files/URLs)
     const nonImageSpecs: TamperItem[] = evidenceItems
       .filter((item) => {
@@ -138,6 +122,22 @@ export const CyberKillChainGraph: React.FC<Props> = ({
       });
 
     const specs = [...tamperAnalyses, ...nonImageSpecs];
+
+    const builtNodes: GraphNode[] = [
+      {
+        id: 'core-engine',
+        label: 'ZERO-TRUST CORE',
+        sublabel: '3D Signal Fusion Engine',
+        x: 560,
+        y: 310,
+        zDepth: 48,
+        type: 'core',
+        risk: 'medium',
+        telemetry: `Fusing ${specs.length} evidence artifact(s), ${redirectTraces.length} URI route(s), and ${killChain.length} MITRE stages.`,
+      },
+    ];
+
+    const builtEdges: { from: string; to: string; danger: boolean; label: string }[] = [];
 
     specs.slice(0, 4).forEach((s, idx) => {
       const id = `spec-${s.evidence_id}`;
@@ -184,7 +184,7 @@ export const CyberKillChainGraph: React.FC<Props> = ({
         zDepth: 36,
         type: 'domain',
         risk: isDanger ? 'high' : 'safe',
-        telemetry: `${t.initial_url} â†’ ${lastHop?.note || 'Traced safely'}`,
+        telemetry: `${t.initial_url} Ã¢â€ â€™ ${lastHop?.note || 'Traced safely'}`,
       });
       builtEdges.push({
         from: 'core-engine',
