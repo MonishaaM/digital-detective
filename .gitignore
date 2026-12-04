@@ -1,0 +1,36 @@
+﻿# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.coverage
+
+# Node / Frontend
+node_modules/
+frontend/dist/
+frontend/.vite/
+
+# Environment & Secrets
+.env
+*.pem
+*.key
+
+# Evidence & Generated Reports
+storage/evidence/*
+!storage/evidence/.gitkeep
+storage/reports/*
+!storage/reports/.gitkeep
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+
+# Added for Forensic Studio Release Hygiene
+backend/.env
+frontend/.env
+frontend/.env.local
+backend/storage/
+*.webm
+frontend/node_modules/
+*.pyc

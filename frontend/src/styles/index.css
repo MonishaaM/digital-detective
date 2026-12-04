@@ -1,0 +1,62 @@
+@import "tailwindcss";
+
+:root {
+  --atelier-ink: #111815;
+  --atelier-surface: #1A2420;
+  --atelier-surface-elevated: #202C27;
+  --atelier-paper: #F1E9D8;
+  --atelier-quiet: #A7AEA1;
+  --atelier-brass: #C9A96E;
+  --atelier-coral: #E77B68;
+  --atelier-mint: #9CC9B5;
+  --atelier-indigo: #7475A6;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+  background-color: var(--atelier-ink);
+  color: var(--atelier-paper);
+  font-family: 'Manrope', system-ui, -apple-system, sans-serif;
+}
+
+.font-editorial {
+  font-family: 'Newsreader', Georgia, serif;
+}
+
+.font-mono-code {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+}
+
+/* Tactile archival paper-grain micro-texture */
+.atelier-grain {
+  background-image: radial-gradient(rgba(241, 233, 216, 0.035) 1px, transparent 0);
+  background-size: 20px 20px;
+}
+
+/* Soft inset optical instrument border */
+.atelier-panel {
+  background-color: var(--atelier-surface);
+  border: 1px solid rgba(201, 169, 110, 0.22);
+  box-shadow: inset 0 1px 0 rgba(241, 233, 216, 0.06), 0 12px 30px -12px rgba(0, 0, 0, 0.55);
+}
+
+.atelier-card-hover {
+  transition: transform 200ms ease, border-color 200ms ease, box-shadow 200ms ease;
+}
+
+.atelier-card-hover:hover {
+  transform: translateY(-2px);
+  border-color: rgba(201, 169, 110, 0.45);
+  box-shadow: inset 0 1px 0 rgba(241, 233, 216, 0.08), 0 16px 34px -12px rgba(0, 0, 0, 0.65);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .atelier-card-hover {
+    transition: none;
+  }
+  .atelier-card-hover:hover {
+    transform: none;
+  }
+}
