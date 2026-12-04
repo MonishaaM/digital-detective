@@ -41,8 +41,19 @@ interface MitreTechnique {
   detail: string;
 }
 
+interface EvidenceArtifact {
+  id?: string;
+  evidence_id?: string;
+  filename?: string;
+  original_filename?: string;
+  evidence_type?: string;
+  source_url?: string;
+  risk_score?: number;
+}
+
 interface Props {
   tamperAnalyses: TamperItem[];
+  evidenceItems?: EvidenceArtifact[];
   redirectTraces: RedirectTrace[];
   killChain: MitreTechnique[];
 }
@@ -62,6 +73,7 @@ interface GraphNode {
 
 export const CyberKillChainGraph: React.FC<Props> = ({
   tamperAnalyses,
+  evidenceItems = [],
   redirectTraces,
   killChain,
 }) => {
@@ -99,16 +111,33 @@ export const CyberKillChainGraph: React.FC<Props> = ({
         zDepth: 48,
         type: 'core',
         risk: 'medium',
-        telemetry: `Fusing ${tamperAnalyses.length} visual artifact(s), ${redirectTraces.length} URI route(s), and ${killChain.length} MITRE stages.`,
+        telemetry: `Fusing ${specs.length} evidence artifact(s), ${redirectTraces.length} URI route(s), and ${killChain.length} MITRE stages.`,
       },
     ];
 
     const builtEdges: { from: string; to: string; danger: boolean; label: string }[] = [];
 
-    // Left Hemisphere: Vaulted QR Specimens with Real ELA Heatmap Images
-    const specs = tamperAnalyses.length
-      ? tamperAnalyses
-      : [{ evidence_id: 'spec-default', filename: 'qr_specimen.png', tamper_score: 5, verdict: 'UNIFORM' }];
+    // Left Hemisphere: Vaulted Evidence Specimens (ELA Heatmaps + Uploaded Files/URLs)
+    const nonImageSpecs: TamperItem[] = evidenceItems
+      .filter((item) => {
+        const name = item.filename || item.original_filename || item.source_url || '';
+        return name && !tamperAnalyses.some((t) => t.filename === name);
+      })
+      .map((item, idx) => {
+        const name =
+          item.filename ||
+          item.original_filename ||
+          (item.source_url ? item.source_url.replace(/^https?:\/\//, '').slice(0, 22) : `artifact-${idx + 1}`);
+        const score = typeof item.risk_score === 'number' ? Math.round(item.risk_score) : 45;
+        return {
+          evidence_id: String(item.evidence_id || item.id || `ev-${idx}`),
+          filename: name,
+          tamper_score: score,
+          verdict: (item.evidence_type || 'ARTIFACT').toUpperCase(),
+        };
+      });
+
+    const specs = [...tamperAnalyses, ...nonImageSpecs];
 
     specs.slice(0, 4).forEach((s, idx) => {
       const id = `spec-${s.evidence_id}`;
@@ -155,7 +184,7 @@ export const CyberKillChainGraph: React.FC<Props> = ({
         zDepth: 36,
         type: 'domain',
         risk: isDanger ? 'high' : 'safe',
-        telemetry: `${t.initial_url} → ${lastHop?.note || 'Traced safely'}`,
+        telemetry: `${t.initial_url} â†’ ${lastHop?.note || 'Traced safely'}`,
       });
       builtEdges.push({
         from: 'core-engine',

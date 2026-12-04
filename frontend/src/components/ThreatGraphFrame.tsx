@@ -9,13 +9,23 @@ interface Props {
 
 export const ThreatGraphFrame: React.FC<Props> = ({ investigationId }) => {
   const [data, setData] = useState<any | null>(null);
+  const [evidenceItems, setEvidenceItems] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
 
   const loadGraphData = async () => {
     setLoading(true);
     try {
-      const { data: json } = await http.post(`/investigations/${investigationId}/threat-lab`);
-      setData(json);
+      const [labRes, invRes] = await Promise.all([
+        http.post(`/investigations/${investigationId}/threat-lab`),
+        http.get(`/investigations/${investigationId}`).catch(() => ({ data: null })),
+      ]);
+      setData(labRes.data);
+      const items =
+        invRes.data?.evidence_items ||
+        invRes.data?.evidence ||
+        invRes.data?.artifacts ||
+        [];
+      setEvidenceItems(Array.isArray(items) ? items : []);
     } finally {
       setLoading(false);
     }
@@ -48,13 +58,14 @@ export const ThreatGraphFrame: React.FC<Props> = ({ investigationId }) => {
           className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-[#1A2420] border border-[#C9A96E]/40 text-xs font-mono-code text-[#C9A96E] cursor-pointer"
         >
           <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
-          {loading ? 'Refreshing Graph…' : 'Refresh 3D Topology'}
+          {loading ? 'Refreshing Graph...' : 'Refresh 3D Topology'}
         </button>
       </div>
 
       {data && (
         <CyberKillChainGraph
           tamperAnalyses={data.tamper_analyses || []}
+          evidenceItems={evidenceItems}
           redirectTraces={data.redirect_traces || []}
           killChain={data.mitre_intel?.kill_chain || []}
         />
